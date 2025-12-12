@@ -1,6 +1,6 @@
 import { FileSystem, Terminal } from "@effect/platform";
 import { BunRuntime, BunTerminal, BunFileSystem } from "@effect/platform-bun";
-import { Effect, Schema } from "effect";
+import { Effect, Layer, Schema } from "effect";
 import { join } from "path";
 
 const usersParser = Schema.parseJson(
@@ -33,7 +33,6 @@ const program = Effect.gen(function* () {
 
 BunRuntime.runMain(
   program.pipe(
-    Effect.provide(BunFileSystem.layer),
-    Effect.provide(BunTerminal.layer),
+    Effect.provide(Layer.mergeAll(BunFileSystem.layer, BunTerminal.layer)),
   ),
 );

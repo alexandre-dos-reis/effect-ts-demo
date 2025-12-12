@@ -16,9 +16,10 @@ const fetchEffect = <S extends Schema.Schema<any, any>>(
   url: string,
   schema: S,
   errorMessage?: string,
-): Effect.Effect<S["Type"], string, any> =>
+): Effect.Effect<S["Type"], string, HttpClient.HttpClient> =>
   Effect.gen(function* () {
     const client = yield* HttpClient.HttpClient;
+
     const res = yield* Effect.orElseFail(
       client.get(url),
       () => `Failed to fetch ${URL}`,
@@ -43,6 +44,6 @@ const program = Effect.gen(function* () {
 
   const terminal = yield* Terminal.Terminal;
   yield* terminal.display(res.map((u) => `${u.name}: ${u.email}`).join("\n"));
-}).pipe(Effect.provide(BunTerminal.layer));
+});
 
-BunRuntime.runMain(program);
+BunRuntime.runMain(program.pipe(Effect.provide(BunTerminal.layer)));
