@@ -1,6 +1,5 @@
-import { FileSystem, Terminal } from "@effect/platform";
-import { BunRuntime, BunTerminal, BunFileSystem } from "@effect/platform-bun";
-import { Effect } from "effect";
+import { BunFileSystem, BunRuntime, BunTerminal } from "@effect/platform-bun";
+import { Effect, FileSystem, Terminal } from "effect";
 
 BunRuntime.runMain(
   Effect.gen(function* () {

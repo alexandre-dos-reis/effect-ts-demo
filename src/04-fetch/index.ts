@@ -1,6 +1,6 @@
-import { FetchHttpClient, HttpClient, Terminal } from "@effect/platform";
 import { BunRuntime, BunTerminal } from "@effect/platform-bun";
-import { Effect, Schema } from "effect";
+import { Effect, Schema, Terminal } from "effect";
+import { FetchHttpClient, HttpClient } from "effect/http";
 
 const URL = "https://jsonplaceholder.typicode.com/users";
 
@@ -12,33 +12,33 @@ const usersSchema = Schema.Array(
   }),
 );
 
-const fetchEffect = <S extends Schema.Schema<any, any>>(
+const fetchEffect = <S extends Schema.Top>(
   url: string,
   schema: S,
   errorMessage?: string,
-): Effect.Effect<S["Type"], string, HttpClient.HttpClient> =>
+): Effect.Effect<S["Type"], string, HttpClient.HttpClient | S["DecodingServices"]> =>
   Effect.gen(function* () {
     const client = yield* HttpClient.HttpClient;
 
-    const res = yield* Effect.orElseFail(
+    const res = yield* Effect.mapError(
       client.get(url),
-      () => `Failed to fetch ${URL}`,
+      () => `Failed to fetch ${url}`,
     );
 
-    const body = yield* Effect.orElseFail(
+    const body = yield* Effect.mapError(
       res.json,
       () => "Failed to parse json",
     );
 
-    return yield* Effect.orElseFail(
-      Schema.decodeUnknown(schema)(body, { onExcessProperty: "ignore" }),
+    // In v4, excess properties are ignored by default.
+    return yield* Effect.mapError(
+      Schema.decodeUnknownEffect(schema)(body),
       () => errorMessage || "Failed to decode to schema",
     );
   });
 
 const program = Effect.gen(function* () {
   const res = yield* fetchEffect(URL, usersSchema).pipe(
-    Effect.scoped,
     Effect.provide(FetchHttpClient.layer),
   );
 

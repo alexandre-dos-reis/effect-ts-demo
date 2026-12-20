@@ -1,6 +1,5 @@
-import { Terminal } from "@effect/platform";
 import { BunRuntime, BunTerminal } from "@effect/platform-bun";
-import { Effect } from "effect";
+import { Effect, Terminal } from "effect";
 
 // Two ways of writing a program:
 // - With generator.
