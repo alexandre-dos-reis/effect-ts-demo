@@ -1,15 +1,17 @@
-import { Terminal } from "@effect/platform";
 import { BunRuntime, BunTerminal } from "@effect/platform-bun";
-import { Effect } from "effect";
+import { Context, Effect, Layer, Terminal } from "effect";
 
-// Helper to create a Tag and Layer
 // Declaration and Implementation
-class Hello extends Effect.Service<Hello>()("Hello", {
-  sync: () => ({
+// (Effect.Service from v3 is replaced by Context.Service in v4)
+class Hello extends Context.Service<Hello>()("Hello", {
+  make: Effect.succeed({
     sayHi: <T extends string>(name?: T) =>
       Effect.succeed(`Hello ${name ?? "World"}` as const),
   }),
-}) {}
+}) {
+  // Layers are no longer generated automatically: define them explicitly.
+  static readonly layer = Layer.effect(this, this.make);
+}
 
 const program = Effect.gen(function* () {
   // first dep
@@ -25,8 +27,8 @@ BunRuntime.runMain(
   program.pipe(
     Effect.provide([
       BunTerminal.layer,
-      // Access Implementation with Default
-      Hello.Default,
+      // Access Implementation with the layer
+      Hello.layer,
     ]),
   ),
 );

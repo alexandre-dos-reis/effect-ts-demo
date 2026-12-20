@@ -1,9 +1,8 @@
-import { FileSystem, Terminal } from "@effect/platform";
-import { BunRuntime, BunTerminal, BunFileSystem } from "@effect/platform-bun";
-import { Effect, Schema } from "effect";
+import { BunFileSystem, BunRuntime, BunTerminal } from "@effect/platform-bun";
+import { Effect, FileSystem, Schema, Terminal } from "effect";
 import { join } from "path";
 
-const usersParser = Schema.parseJson(
+const usersParser = Schema.fromJsonString(
   Schema.Array(
     Schema.Struct({
       name: Schema.String,
@@ -15,13 +14,13 @@ const usersParser = Schema.parseJson(
 const program = Effect.gen(function* () {
   const fs = yield* FileSystem.FileSystem;
 
-  const jsonFile = yield* Effect.orElseFail(
+  const jsonFile = yield* Effect.mapError(
     fs.readFileString(join(import.meta.dir, "users.json")),
     () => "Failed to read users.json",
   );
 
-  const users = yield* Effect.orElseFail(
-    Schema.decodeUnknown(usersParser)(jsonFile),
+  const users = yield* Effect.mapError(
+    Schema.decodeUnknownEffect(usersParser)(jsonFile),
     () => "Failed to decode json",
   );
 
